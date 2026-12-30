@@ -68,13 +68,13 @@ def test_adjust_args_and_chdir_config_on_another_drive(in_git_dir):
     cfg = str(in_git_dir.join('cfg.yaml').ensure())
     real_relpath = os.path.relpath
 
-    def relpath(path, start=None):
+    def relpath(path):
         if path == cfg:
             raise ValueError("path is on mount 'C:', start on mount 'D:'")
-        return real_relpath(path) if start is None else real_relpath(path, start)
+        return real_relpath(path)
 
     with mock.patch.object(os.path, 'relpath', relpath):
-        args = _args(config=cfg)
+        args = _args(command='run', files=['f1'], config=cfg)
         main._adjust_args_and_chdir(args)
 
     assert args.config == cfg
